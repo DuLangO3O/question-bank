@@ -8,7 +8,7 @@ import { wrongView } from './views/wrong.js?v=15';
 import { examView } from './views/exam.js?v=15';
 import { setSubjectCache, setChapterCache } from './store.js?v=15';
 import { db } from './db.js?v=15';
-import { initCloudSync } from './cloudSync.js?v=17';
+import { initCloudSync } from './cloudSync.js?v=18';
 
 const routes = {
   '/': home,

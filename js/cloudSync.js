@@ -11,7 +11,19 @@ const CHANGED_EVENTS = new Set([
   'data-changed', 'questions-changed', 'subjects-changed', 'chapters-changed', 'wrong-changed',
 ]);
 
-const cloud = window.WorkBuddyCloud && typeof window.WorkBuddyCloud.createWorkBuddyCloud === 'function'
+// 云服务只信任绑定的域名与本机地址；其它域名（如 GitHub Pages）跨域请求会被浏览器拒绝，
+// 因此在这些域名下直接禁用同步，避免刷屏报 Failed to fetch。
+const ALLOWED_HOSTS = new Set([
+  'question-bank-practice-55743.app.workbuddy.host',
+  '127.0.0.1',
+  'localhost',
+]);
+const hostAllowed = ALLOWED_HOSTS.has(window.location.hostname);
+const unavailableText = hostAllowed
+  ? '云服务未加载，当前仅本地保存'
+  : '此地址不支持云同步，请用主链接打开';
+
+const cloud = hostAllowed && window.WorkBuddyCloud && typeof window.WorkBuddyCloud.createWorkBuddyCloud === 'function'
   ? window.WorkBuddyCloud.createWorkBuddyCloud({
       endpoint: publicConfig.endpoint,
       publishableKey: publicConfig.publishableKey,
@@ -78,7 +90,7 @@ function renderBar() {
   if (!actionsEl) return;
   actionsEl.innerHTML = '';
   if (!cloud) {
-    setStatus('云服务未加载，当前仅本地保存', true);
+    setStatus(unavailableText, true);
     return;
   }
   setStatus(statusEl.textContent && statusEl.textContent !== '云同步连接中…' ? statusEl.textContent : '云同步已开启');
@@ -189,7 +201,7 @@ export async function initCloudSync() {
   });
 
   if (!cloud) {
-    setStatus('云服务未加载，当前仅本地保存', true);
+    setStatus(unavailableText, true);
     return;
   }
 
