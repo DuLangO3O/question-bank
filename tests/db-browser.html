@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="UTF-8" /><title>DB 自测</title></head>
+<body>
+  <h3>IndexedDB 数据层自测</h3>
+  <pre id="out" style="font-size:13px;line-height:1.6"></pre>
+  <script type="module">
+    import { db } from '../js/db.js';
+    const out = document.getElementById('out');
+    const log = (m) => { out.textContent += m + '\n'; };
+    let pass = 0, fail = 0;
+    const check = (cond, msg) => { if (cond) { pass++; log('✓ ' + msg); } else { fail++; log('✗ ' + msg); } };
+
+    try {
+      // 准备一个临时科目
+      const subj = await db.subjects.add({ name: '🧪 DB自测临时科目' });
+      check(!!subj.id, 'TR-2.1 新增科目返回 id');
+
+      // 新增 3 道题
+      const q1 = await db.questions.add({ subjectId: subj.id, type: 'single', stem: 'DB自测 1+1=?', options: [{key:'A',text:'1'},{key:'B',text:'2'}], answer: 'B', analysis: 'a1' });
+      const q2 = await db.questions.add({ subjectId: subj.id, type: 'multiple', stem: 'DB自测 哪些是字母', options: [{key:'A',text:'A'},{key:'B',text:'2'}], answer: 'A', analysis: 'a2' });
+      const q3 = await db.questions.add({ subjectId: subj.id, type: 'judge', stem: 'DB自测 地球是圆的', answer: '对', analysis: 'a3' });
+      check([q1,q2,q3].every(q=>q.id), 'TR-2.1 新增 3 题均返回 id');
+
+      // 查询与搜索
+      const byType = await db.questions.query({ subjectId: subj.id, type: 'single' });
+      check(byType.length === 1 && byType[0].id === q1.id, 'TR-2.3 按题型查询返回正确子集');
+      const found = await db.questions.search('1+1', { subjectId: subj.id });
+      check(found.length === 1 && found[0].id === q1.id, 'TR-2.3 关键词搜索命中');
+      const allSubj = await db.questions.query({ subjectId: subj.id });
+      check(allSubj.length === 3, 'TR-2.1 按科目查询返回 3 题');
+
+      // get / update
+      const got = await db.questions.get(q1.id);
+      check(got && got.stem === 'DB自测 1+1=?', 'TR-2.1 get 读取正确');
+      const upd = await db.questions.update(q1.id, { answer: 'B', analysis: '更新后的解析' });
+      check(upd.analysis === '更新后的解析', 'TR-2.1 update 生效');
+
+      // 导出 → 删除 → 导入 往返
+      const data = await db.exportAll();
+      check(Array.isArray(data.questions) && Array.isArray(data.subjects), 'TR-2.2 exportAll 返回结构正确');
+      check(data.questions.some(q => q.id === q1.id), 'TR-2.2 导出包含新增题目');
+      await db.questions.remove(q1.id);
+      const afterDel = await db.questions.get(q1.id);
+      check(!afterDel, 'TR-2.1 remove 生效');
+      await db.importAll(data, { mode: 'merge' });
+      const restored = await db.questions.get(q1.id);
+      check(!!restored && restored.id === q1.id, 'TR-2.2 importAll 后数据恢复');
+
+      // 批量插入 1000 + 性能查询
+      const bulk = [];
+      for (let i = 0; i < 1000; i++) {
+        bulk.push({ subjectId: subj.id, type: i % 2 === 0 ? 'single' : 'multiple', stem: 'DBBULK:: 第' + i + '题 关键词XYZ', options: [{key:'A',text:'a'},{key:'B',text:'b'}], answer: 'A', analysis: '' });
+      }
+      const t0 = performance.now();
+      await db.questions.bulkAdd(bulk);
+      const t1 = performance.now();
+      const searchBulk = await db.questions.search('关键词XYZ', { subjectId: subj.id });
+      const t2 = performance.now();
+      check(searchBulk.length === 1000, 'TR-2.3 批量 1000 条后搜索返回 1000 条');
+      const singleCount = (await db.questions.query({ subjectId: subj.id, type: 'single' })).length;
+      check(singleCount === 501, 'TR-2.3 批量后单选数量正确（500 批量 + 1 原有）');
+      log(`  性能: bulkAdd 1000 耗时 ${(t1-t0).toFixed(0)}ms，搜索 1000 条耗时 ${(t2-t1).toFixed(0)}ms`);
+
+      // 清理测试数据
+      const all = await db.questions.list();
+      for (const q of all) {
+        if (q.subjectId === subj.id || (q.stem || '').startsWith('DBBULK::')) {
+          await db.questions.remove(q.id);
+        }
+      }
+      await db.subjects.remove(subj.id);
+      const remaining = await db.questions.search('DB自测');
+      check(remaining.length === 0, '测试数据已清理，不污染题库');
+
+      log('');
+      if (fail === 0) { log('DB_TEST: ALL_PASS (' + pass + ' 通过)'); }
+      else { log('DB_TEST: FAIL (' + fail + ' 失败)'); }
+    } catch (e) {
+      log('EXCEPTION: ' + (e && e.stack ? e.stack : e));
+      log('DB_TEST: FAIL');
+    }
+  </script>
+</body>
+</html>
