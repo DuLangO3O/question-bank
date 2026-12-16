@@ -8,6 +8,7 @@ import { wrongView } from './views/wrong.js?v=15';
 import { examView } from './views/exam.js?v=15';
 import { setSubjectCache, setChapterCache } from './store.js?v=15';
 import { db } from './db.js?v=15';
+import { initCloudSync } from './cloudSync.js?v=16';
 
 const routes = {
   '/': home,
@@ -60,8 +61,17 @@ async function render() {
   window.scrollTo(0, 0);
 }
 
+async function bootstrap() {
+  try { await initCloudSync(); } catch (e) { console.error('云服务初始化失败', e); }
+  await render();
+}
+
 window.addEventListener('hashchange', render);
-window.addEventListener('DOMContentLoaded', render);
+if (document.readyState === 'loading') {
+  window.addEventListener('DOMContentLoaded', bootstrap, { once: true });
+} else {
+  bootstrap();
+}
 
 // 全局错误兜底，避免白屏
 window.addEventListener('error', (e) => { console.error('全局错误', e.error || e.message); });

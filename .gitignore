@@ -2,6 +2,9 @@
 .workbuddy/
 .trae/
 
+# 发布工具生成的标记文件
+*.genie
+
 # 依赖目录
 node_modules/
 
