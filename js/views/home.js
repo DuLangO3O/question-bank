@@ -23,7 +23,7 @@ export const home = {
 
     const wrap = el('div', {}, [
       el('h1', { class: 'page-title' }, '题库刷题'),
-      el('p', { class: 'page-sub' }, '本地题库练习工具 · 登录后可在手机与电脑间自动同步'),
+      el('p', { class: 'page-sub' }, '题库练习工具 · 手机与电脑打开即自动同步，无需登录'),
       el('div', { class: 'row wrap', style: 'gap:12px;margin-bottom:20px' }, [
         statCard('题目总数', stats.questions, '📚'),
         statCard('科目数量', stats.subjects, '🗂️'),
