@@ -1,8 +1,8 @@
 // js/cloudSync.js — WorkBuddy 云服务：免登录题库自动同步（所有设备共享同一份云端题库）
-import { publicConfig } from './cloudConfig.js?v=20';
-import { db } from './db.js?v=20';
-import { subscribe, emit, setSubjectCache, setChapterCache } from './store.js?v=20';
-import { el, toast } from './ui.js?v=20';
+import { publicConfig } from './cloudConfig.js?v=21';
+import { db } from './db.js?v=21';
+import { subscribe, emit, setSubjectCache, setChapterCache } from './store.js?v=21';
+import { el, toast } from './ui.js?v=21';
 
 const SHARED_OWNER = 'shared';
 const DEVICE_KEY = 'qb-sync-device-id';

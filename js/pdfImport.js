@@ -1,9 +1,9 @@
 // js/pdfImport.js —— PDF 题目文本提取
 // 文字型 PDF：直接按 PDF 文本层还原行；扫描件 PDF：逐页渲染后用已有 OCR 识别。
-import { recognizeImage } from './ocr.js?v=20';
+import { recognizeImage } from './ocr.js?v=21';
 
-const ENGINE_JS = 'vendor/pdfjs/pdf.min.js?v=20';
-const WORKER_JS = 'vendor/pdfjs/pdf.worker.min.js?v=20';
+const ENGINE_JS = 'vendor/pdfjs/pdf.min.js?v=21';
+const WORKER_JS = 'vendor/pdfjs/pdf.worker.min.js?v=21';
 let loadPromise = null;
 
 function configure(pdfjsLib) {

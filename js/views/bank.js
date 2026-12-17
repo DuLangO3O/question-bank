@@ -1,8 +1,8 @@
 // js/views/bank.js —— 题库管理：列表/筛选/搜索/分页/增删改
-import { el, toast, confirmDialog, QUESTION_TYPES, TYPE_LABEL, typeTag, downloadJSON, readFileAsText, openModal } from '../ui.js?v=20';
-import { db } from '../db.js?v=20';
-import { openQuestionEditor } from '../questionEditor.js?v=20';
-import { getSubjectCache, getChapterCache, subjectName, chapterName, emit, setSubjectCache, setChapterCache, consumeBankReset } from '../store.js?v=20';
+import { el, toast, confirmDialog, QUESTION_TYPES, TYPE_LABEL, typeTag, downloadJSON, readFileAsText, openModal } from '../ui.js?v=21';
+import { db } from '../db.js?v=21';
+import { openQuestionEditor } from '../questionEditor.js?v=21';
+import { getSubjectCache, getChapterCache, subjectName, chapterName, emit, setSubjectCache, setChapterCache, consumeBankReset } from '../store.js?v=21';
 
 const PAGE_SIZE = 50;
 // 科目筛选项的特殊值：无科目或所属科目已不存在的题目

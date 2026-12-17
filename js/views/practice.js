@@ -1,8 +1,8 @@
 // js/views/practice.js —— 刷题练习
-import { el, toast, bindSpaceKey, QUESTION_TYPES, TYPE_LABEL, typeTag, distributeQuotas, chapterMultiSelect } from '../ui.js?v=20';
-import { db } from '../db.js?v=20';
-import { getSubjectCache, getChapterCache, subjectName, emit } from '../store.js?v=20';
-import { gradeQuestion, formatAnswer, summarizeGrades } from '../grading.js?v=20';
+import { el, toast, bindSpaceKey, QUESTION_TYPES, TYPE_LABEL, typeTag, distributeQuotas, chapterMultiSelect } from '../ui.js?v=21';
+import { db } from '../db.js?v=21';
+import { getSubjectCache, getChapterCache, subjectName, emit } from '../store.js?v=21';
+import { gradeQuestion, formatAnswer, summarizeGrades } from '../grading.js?v=21';
 
 const TYPE_ORDER = QUESTION_TYPES.map(t => t.value); // 固定题型顺序
 function emptyQuotas(n = 0) {
@@ -409,11 +409,14 @@ export const practiceView = {
         wrap.appendChild(row);
       });
     } else if (q.type === 'fill') {
-      wrap.appendChild(el('input', {
+      const input = el('input', {
         class: 'input', placeholder: '请输入答案', value: userAnswer, disabled: !!graded,
         onInput: (e) => setAnswer(e.target.value),
         onKeydown: (e) => { if (e.key === 'Enter' && !graded) this.submitGrade(q); },
-      }));
+      });
+      // 填空题默认聚焦输入框，可直接打字；判分后不再聚焦
+      if (!graded) setTimeout(() => input.focus(), 0);
+      wrap.appendChild(input);
       wrap.appendChild(el('div', { class: 'row', style: 'margin-top:8px' }, [
         el('button', { class: 'btn btn-primary', onClick: () => this.submitGrade(q) }, '提交答案'),
       ]));

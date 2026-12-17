@@ -142,7 +142,7 @@ function sortByManual(list) {
 }
 
 // 判重纯函数放在独立模块，便于单测；此处重新导出保持对外 API 不变
-import { normalizeStem, duplicateKey } from './dedupe.js?v=20';
+import { normalizeStem, duplicateKey } from './dedupe.js?v=21';
 export { normalizeStem, duplicateKey };
 
 function shuffle(arr) {

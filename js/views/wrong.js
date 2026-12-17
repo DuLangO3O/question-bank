@@ -1,8 +1,8 @@
 // js/views/wrong.js —— 错题本
-import { el, toast, confirmDialog, QUESTION_TYPES, typeTag } from '../ui.js?v=20';
-import { db } from '../db.js?v=20';
-import { getSubjectCache, subjectName, emit } from '../store.js?v=20';
-import { gradeQuestion, formatAnswer } from '../grading.js?v=20';
+import { el, toast, confirmDialog, QUESTION_TYPES, typeTag } from '../ui.js?v=21';
+import { db } from '../db.js?v=21';
+import { getSubjectCache, subjectName, emit } from '../store.js?v=21';
+import { gradeQuestion, formatAnswer } from '../grading.js?v=21';
 
 const state = { expandedId: null, answers: {}, graded: {}, subjectId: '', type: '' };
 
@@ -131,7 +131,10 @@ export const wrongView = {
         wrap.appendChild(row);
       });
     } else if (q.type === 'fill') {
-      wrap.appendChild(el('input', { class: 'input', placeholder: '输入答案', value: userAnswer, disabled: !!graded, onInput: (e) => set(e.target.value) }));
+      const input = el('input', { class: 'input', placeholder: '输入答案', value: userAnswer, disabled: !!graded, onInput: (e) => set(e.target.value) });
+      // 填空题默认聚焦输入框，可直接打字；判分后不再聚焦
+      if (!graded) setTimeout(() => input.focus(), 0);
+      wrap.appendChild(input);
       wrap.appendChild(el('div', { class: 'row', style: 'margin-top:6px' }, [el('button', { class: 'btn btn-sm btn-primary', onClick: () => this.submitRedo(q) }, '提交')]));
     } else {
       wrap.appendChild(el('textarea', { class: 'textarea', style: 'min-height:60px', value: userAnswer, disabled: !!graded, onInput: (e) => set(e.target.value) }));

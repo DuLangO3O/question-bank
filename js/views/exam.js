@@ -1,8 +1,8 @@
 // js/views/exam.js —— 模拟考试
-import { el, toast, bindSpaceKey, confirmDialog, QUESTION_TYPES, TYPE_LABEL, typeTag, distributeQuotas, chapterMultiSelect } from '../ui.js?v=20';
-import { db } from '../db.js?v=20';
-import { getSubjectCache, getChapterCache, subjectName } from '../store.js?v=20';
-import { gradeQuestion, formatAnswer, summarizeGrades } from '../grading.js?v=20';
+import { el, toast, bindSpaceKey, confirmDialog, QUESTION_TYPES, TYPE_LABEL, typeTag, distributeQuotas, chapterMultiSelect } from '../ui.js?v=21';
+import { db } from '../db.js?v=21';
+import { getSubjectCache, getChapterCache, subjectName } from '../store.js?v=21';
+import { gradeQuestion, formatAnswer, summarizeGrades } from '../grading.js?v=21';
 
 const TYPE_ORDER = QUESTION_TYPES.map(t => t.value); // 固定题型顺序
 
@@ -269,7 +269,10 @@ export const examView = {
         opts.appendChild(row);
       });
     } else if (q.type === 'fill') {
-      opts.appendChild(el('input', { class: 'input', placeholder: '输入答案', value: ua, onInput: (e) => { state.answers[q.id] = e.target.value; } }));
+      const input = el('input', { class: 'input', placeholder: '输入答案', value: ua, onInput: (e) => { state.answers[q.id] = e.target.value; } });
+      // 填空题默认聚焦输入框，可直接打字
+      setTimeout(() => input.focus(), 0);
+      opts.appendChild(input);
     } else {
       opts.appendChild(el('textarea', { class: 'textarea', style: 'min-height:80px', value: ua, onInput: (e) => { state.answers[q.id] = e.target.value; } }));
     }

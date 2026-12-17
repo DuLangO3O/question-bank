@@ -1,5 +1,5 @@
 // js/questionEditor.js —— 可复用的题目编辑模态框（导入预览 / 题库管理共用）
-import { el, toast, openModal, QUESTION_TYPES } from './ui.js?v=20';
+import { el, toast, openModal, QUESTION_TYPES } from './ui.js?v=21';
 
 function nextKey(options) {
   const used = new Set((options || []).map(o => o.key));
