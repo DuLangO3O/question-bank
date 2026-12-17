@@ -5,6 +5,8 @@ import { openQuestionEditor } from '../questionEditor.js?v=15';
 import { getSubjectCache, getChapterCache, subjectName, chapterName, emit, setSubjectCache, setChapterCache, consumeBankReset } from '../store.js?v=15';
 
 const PAGE_SIZE = 50;
+// 科目筛选项的特殊值：无科目或所属科目已不存在的题目
+const UNCATEGORIZED = '__uncategorized__';
 const state = { keyword: '', subjectId: '', chapterId: '', type: '', sort: 'manual', page: 1, selected: new Set() };
 
 // 排序方式：manual=拖拽自定义顺序；其余为临时视图排序（不改变存储顺序）
@@ -41,9 +43,15 @@ export const bankView = {
 
   getFiltered() {
     const kw = state.keyword.trim().toLowerCase();
+    const validSubjectIds = new Set(this.subjects.map(s => s.id));
+    const isUncategorized = state.subjectId === UNCATEGORIZED;
     const list = this.all.filter(q => {
-      if (state.subjectId && q.subjectId !== state.subjectId) return false;
-      if (state.chapterId && q.chapterId !== state.chapterId) return false;
+      if (isUncategorized) {
+        // 未分类：没有科目，或科目已被删除（指向不存在的科目）
+        if (q.subjectId && validSubjectIds.has(q.subjectId)) return false;
+      } else if (state.subjectId && q.subjectId !== state.subjectId) return false;
+      // 未分类视图下忽略章节筛选
+      if (!isUncategorized && state.chapterId && q.chapterId !== state.chapterId) return false;
       if (state.type && q.type !== state.type) return false;
       if (kw) {
         const hay = [q.stem, q.analysis, q.answer, ...(q.options || []).map(o => o.text)].join(' ').toLowerCase();
@@ -91,10 +99,12 @@ export const bankView = {
         state.subjectId = e.target.value; state.chapterId = ''; state.page = 1; this.render();
       } }, [
         el('option', { value: '', selected: !state.subjectId }, '全部科目'),
+        el('option', { value: UNCATEGORIZED, selected: state.subjectId === UNCATEGORIZED },
+          `未分类（${this.all.filter(q => !q.subjectId || !this.subjects.some(s => s.id === q.subjectId)).length}）`),
         ...this.subjects.map(s => el('option', { value: s.id, selected: state.subjectId === s.id }, s.name)),
       ]),
-      el('select', { class: 'select', style: 'max-width:160px', onChange: (e) => { state.chapterId = e.target.value; state.page = 1; this.render(); } }, [
-        el('option', { value: '', selected: !state.chapterId }, '全部章节'),
+      el('select', { class: 'select', style: 'max-width:160px', disabled: state.subjectId === UNCATEGORIZED, onChange: (e) => { state.chapterId = e.target.value; state.page = 1; this.render(); } }, [
+        el('option', { value: '', selected: !state.chapterId }, state.subjectId === UNCATEGORIZED ? '未分类（无章节）' : '全部章节'),
         ...this.chapters.filter(c => !state.subjectId || c.subjectId === state.subjectId).map(c =>
           el('option', { value: c.id, selected: state.chapterId === c.id }, c.name)),
       ]),

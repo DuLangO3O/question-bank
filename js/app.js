@@ -2,7 +2,7 @@
 import { home } from './views/home.js?v=15';
 import { subjectsView } from './views/subjects.js?v=15';
 import { importView } from './views/import.js?v=15';
-import { bankView } from './views/bank.js?v=15';
+import { bankView } from './views/bank.js?v=18';
 import { practiceView } from './views/practice.js?v=15';
 import { wrongView } from './views/wrong.js?v=15';
 import { examView } from './views/exam.js?v=15';
