@@ -1,14 +1,14 @@
 // js/app.js — 入口与 hash 路由
-import { home } from './views/home.js?v=15';
-import { subjectsView } from './views/subjects.js?v=15';
-import { importView } from './views/import.js?v=15';
-import { bankView } from './views/bank.js?v=18';
-import { practiceView } from './views/practice.js?v=15';
-import { wrongView } from './views/wrong.js?v=15';
-import { examView } from './views/exam.js?v=15';
-import { setSubjectCache, setChapterCache } from './store.js?v=15';
-import { db } from './db.js?v=15';
-import { initCloudSync } from './cloudSync.js?v=18';
+import { home } from './views/home.js?v=20';
+import { subjectsView } from './views/subjects.js?v=20';
+import { importView } from './views/import.js?v=20';
+import { bankView } from './views/bank.js?v=20';
+import { practiceView } from './views/practice.js?v=20';
+import { wrongView } from './views/wrong.js?v=20';
+import { examView } from './views/exam.js?v=20';
+import { setSubjectCache, setChapterCache } from './store.js?v=20';
+import { db } from './db.js?v=20';
+import { initCloudSync } from './cloudSync.js?v=20';
 
 const routes = {
   '/': home,

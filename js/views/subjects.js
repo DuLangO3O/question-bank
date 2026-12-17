@@ -1,7 +1,7 @@
 // js/views/subjects.js — 科目与章节管理
-import { el, toast, openModal, confirmDialog } from '../ui.js?v=15';
-import { db } from '../db.js?v=15';
-import { emit, setSubjectCache, setChapterCache } from '../store.js?v=15';
+import { el, toast, openModal, confirmDialog } from '../ui.js?v=20';
+import { db } from '../db.js?v=20';
+import { emit, setSubjectCache, setChapterCache } from '../store.js?v=20';
 
 export const subjectsView = {
   async mount(container) {

@@ -1,6 +1,6 @@
 // js/views/home.js — 首页
-import { el } from '../ui.js?v=15';
-import { db } from '../db.js?v=15';
+import { el } from '../ui.js?v=20';
+import { db } from '../db.js?v=20';
 
 const cards = [
   { route: '/import', icon: '📥', title: '导入题库', desc: '粘贴文本或识别图片，一键导入题目' },

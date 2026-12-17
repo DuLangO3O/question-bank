@@ -142,7 +142,7 @@ function sortByManual(list) {
 }
 
 // 判重纯函数放在独立模块，便于单测；此处重新导出保持对外 API 不变
-import { normalizeStem, duplicateKey } from './dedupe.js?v=15';
+import { normalizeStem, duplicateKey } from './dedupe.js?v=20';
 export { normalizeStem, duplicateKey };
 
 function shuffle(arr) {
@@ -232,6 +232,24 @@ const questions = {
       accepted.push(q);
     }
     return { accepted, duplicates };
+  },
+  // 全库查重：按「题干+选项」指纹分组，返回每组含 2 题以上的重复题组。
+  // 跳过空题干题（无意义）；组内题目保持题库顺序，第一题视为保留项。
+  async findDuplicateGroups() {
+    const all = await getAll('questions');
+    const buckets = new Map();
+    for (const q of all) {
+      if (!normalizeStem(q.stem)) continue; // 空题干不参与查重
+      const key = duplicateKey(q);
+      if (!buckets.has(key)) buckets.set(key, []);
+      buckets.get(key).push(q);
+    }
+    const groups = [];
+    for (const items of buckets.values()) {
+      if (items.length >= 2) groups.push(items);
+    }
+    groups.sort((a, b) => (b.length - a.length) || String(a[0].stem || '').localeCompare(String(b[0].stem || ''), 'zh-CN'));
+    return groups;
   },
   async query({ subjectId, chapterId, chapterIds, type } = {}) {
     const all = await getAll('questions');

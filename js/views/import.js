@@ -1,11 +1,11 @@
 // js/views/import.js —— 文本导入：粘贴 → 解析预览 → 编辑 → 确认入库
-import { el, toast, TYPE_LABEL, openModal } from '../ui.js?v=15';
-import { db } from '../db.js?v=15';
-import { parseQuestions } from '../parser.js?v=15';
-import { openQuestionEditor } from '../questionEditor.js?v=15';
-import { emit, getSubjectCache, getChapterCache, setSubjectCache, setChapterCache, chapterName, requestBankReset } from '../store.js?v=15';
-import { recognizeImage, readClipboardImage } from '../ocr.js?v=15';
-import { extractPdfText } from '../pdfImport.js?v=15';
+import { el, toast, TYPE_LABEL, openModal } from '../ui.js?v=20';
+import { db } from '../db.js?v=20';
+import { parseQuestions } from '../parser.js?v=20';
+import { openQuestionEditor } from '../questionEditor.js?v=20';
+import { emit, getSubjectCache, getChapterCache, setSubjectCache, setChapterCache, chapterName, requestBankReset } from '../store.js?v=20';
+import { recognizeImage, readClipboardImage } from '../ocr.js?v=20';
+import { extractPdfText } from '../pdfImport.js?v=20';
 
 const state = { parsed: [], subjectId: '', chapterId: '', text: '' };
 

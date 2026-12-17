@@ -1,8 +1,8 @@
 // js/views/practice.js —— 刷题练习
-import { el, toast, bindSpaceKey, QUESTION_TYPES, TYPE_LABEL, typeTag, distributeQuotas, chapterMultiSelect } from '../ui.js?v=15';
-import { db } from '../db.js?v=15';
-import { getSubjectCache, getChapterCache, subjectName, emit } from '../store.js?v=15';
-import { gradeQuestion, formatAnswer, summarizeGrades } from '../grading.js?v=15';
+import { el, toast, bindSpaceKey, QUESTION_TYPES, TYPE_LABEL, typeTag, distributeQuotas, chapterMultiSelect } from '../ui.js?v=20';
+import { db } from '../db.js?v=20';
+import { getSubjectCache, getChapterCache, subjectName, emit } from '../store.js?v=20';
+import { gradeQuestion, formatAnswer, summarizeGrades } from '../grading.js?v=20';
 
 const TYPE_ORDER = QUESTION_TYPES.map(t => t.value); // 固定题型顺序
 function emptyQuotas(n = 0) {
@@ -228,8 +228,30 @@ export const practiceView = {
     this.render();
   },
 
+  // 本次练习中的错题：自动判分答错、或未作答的题。
+  // 简答题不自动判分，无法判定对错，不计入错题重做。
+  collectWrongQuestions() {
+    return summarizeGrades(state.questions, q => state.graded[q.id] || null).items
+      .filter(item => item.question.type !== 'short' && (!item.grade || (item.grade.auto && !item.grade.correct)))
+      .map(item => item.question);
+  },
+
+  // 只重做本次练习里做错或没做的题
+  redoWrongs() {
+    const wrongs = this.collectWrongQuestions();
+    if (!wrongs.length) { toast('本次练习没有需要重做的题目', 'error'); return; }
+    state.questions = wrongs;
+    state.index = 0;
+    state.answers = {};
+    state.graded = {};
+    state.mode = 'practice';
+    this.render();
+    toast(`开始重做 ${wrongs.length} 道错题`, 'success');
+  },
+
   renderResult() {
     const summary = summarizeGrades(state.questions, q => state.graded[q.id] || null);
+    const wrongs = this.collectWrongQuestions();
     const typeRows = QUESTION_TYPES
       .filter(t => summary.byType[t.value])
       .map(t => {
@@ -274,10 +296,16 @@ export const practiceView = {
             ...typeRows,
           ])
         : null,
-      el('div', { class: 'row', style: 'margin-top:12px;gap:8px' }, [
-        el('button', { class: 'btn btn-primary', onClick: () => this.restart() }, '再练一次（本组题目）'),
+      el('div', { class: 'row wrap', style: 'margin-top:12px;gap:8px' }, [
+        wrongs.length
+          ? el('button', { class: 'btn btn-primary', onClick: () => this.redoWrongs() }, `重做错题（${wrongs.length} 题）`)
+          : null,
+        el('button', { class: 'btn', onClick: () => this.restart() }, '再练一次（本组题目）'),
         el('button', { class: 'btn', onClick: () => { state.mode = 'setup'; this.render(); } }, '重新设置'),
       ]),
+      wrongs.length
+        ? el('div', { class: 'muted', style: 'font-size:12px;margin-top:6px' }, '重做范围：本次答错或未作答的自动判分题；简答题需对照参考答案自评，不计入错题重做')
+        : null,
       el('h2', { style: 'font-size:15px;margin:18px 0 8px' }, '逐题回顾'),
       el('div', { class: 'stack' }, summary.items.map((item, i) => {
         const q = item.question;

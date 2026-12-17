@@ -1,8 +1,8 @@
 // js/views/bank.js —— 题库管理：列表/筛选/搜索/分页/增删改
-import { el, toast, confirmDialog, QUESTION_TYPES, TYPE_LABEL, typeTag, downloadJSON, readFileAsText, openModal } from '../ui.js?v=15';
-import { db } from '../db.js?v=15';
-import { openQuestionEditor } from '../questionEditor.js?v=15';
-import { getSubjectCache, getChapterCache, subjectName, chapterName, emit, setSubjectCache, setChapterCache, consumeBankReset } from '../store.js?v=15';
+import { el, toast, confirmDialog, QUESTION_TYPES, TYPE_LABEL, typeTag, downloadJSON, readFileAsText, openModal } from '../ui.js?v=20';
+import { db } from '../db.js?v=20';
+import { openQuestionEditor } from '../questionEditor.js?v=20';
+import { getSubjectCache, getChapterCache, subjectName, chapterName, emit, setSubjectCache, setChapterCache, consumeBankReset } from '../store.js?v=20';
 
 const PAGE_SIZE = 50;
 // 科目筛选项的特殊值：无科目或所属科目已不存在的题目
@@ -120,6 +120,7 @@ export const bankView = {
     ]);
 
     const backupBar = el('div', { class: 'row', style: 'gap:8px;justify-content:flex-end;margin-bottom:10px' }, [
+      el('button', { class: 'btn btn-sm', onClick: () => openDedupe(this) }, '🔍 查重'),
       el('button', { class: 'btn btn-sm', onClick: () => this.doExport() }, '⬇ 导出题库'),
       el('button', { class: 'btn btn-sm', onClick: () => this.triggerImport() }, '⬆ 导入题库'),
     ]);
@@ -359,6 +360,94 @@ export const bankView = {
     this.all = await db.questions.list();
     await this.render();
   },
+};
+
+// 全库查重弹窗：题干+选项完全一致的题目归为一组，支持逐组查看与一键去重
+async function openDedupe(view) {
+  const groups = await db.questions.findDuplicateGroups();
+  let m;
+
+  if (groups.length === 0) {
+    const empty = el('div', { class: 'empty', style: 'padding:20px 0' }, [
+      el('div', { class: 'big' }, '✅'),
+      el('div', {}, '未发现重复题目'),
+      el('div', { class: 'muted', style: 'font-size:12px;margin-top:6px' }, `已扫描 ${view.all.length} 题，题干与选项均不重复`),
+    ]);
+    m = openModal(el('div', {}, [empty,
+      el('div', { class: 'row', style: 'justify-content:flex-end;gap:8px;margin-top:14px' },
+        el('button', { class: 'btn btn-primary', onClick: () => m.close() }, '知道了')),
+    ]), { title: '查重结果', width: 480 });
+    return;
+  }
+
+  // 每组：保留第一题，其余标记为待删除
+  const toRemove = new Set();
+  const summary = el('div', { class: 'muted' });
+  function updateBar() {
+    const totalItems = groups.reduce((n, g) => n + g.length, 0);
+    summary.textContent = `发现 ${groups.length} 组重复，共 ${totalItems} 题；将删除 ${toRemove.size} 题`;
+  }
+  const groupNodes = groups.map((items, gi) => {
+    const rows = items.map((q, qi) => el('div', {
+      class: 'row', style: 'gap:8px;align-items:flex-start;padding:8px 10px;border:1px solid var(--border,#e3e3e3);border-radius:8px;margin-bottom:6px',
+    }, [
+      el('input', {
+        type: 'checkbox',
+        checked: qi > 0,
+        disabled: qi === 0,
+        onChange: (e) => { if (e.target.checked) toRemove.add(q.id); else toRemove.delete(q.id); updateBar(); },
+      }),
+      el('div', { style: 'flex:1;min-width:0' }, [
+        el('div', { class: 'row', style: 'gap:6px;flex-wrap:wrap;margin-bottom:3px' }, [
+          typeTag(q.type),
+          el('span', { class: 'tag' }, subjectName(q.subjectId)),
+          qi === 0 ? el('span', { class: 'tag tag-purple' }, '保留') : el('span', { class: 'tag tag-warn' }, '重复'),
+        ]),
+        el('div', { style: 'word-break:break-all' }, truncate(q.stem, 120)),
+      ]),
+    ]));
+    // 初始化待删除集合：每组除第一题外全部
+    for (let i = 1; i < items.length; i++) toRemove.add(items[i].id);
+    return el('div', { class: 'card', style: 'padding:10px;margin-bottom:10px' }, [
+      el('div', { class: 'muted', style: 'font-size:12px;margin-bottom:6px' }, `第 ${gi + 1} 组 · ${items.length} 题相同`),
+      ...rows,
+    ]);
+  });
+
+  const removeBtn = el('button', { class: 'btn btn-sm btn-danger' }, '删除选中重复题');
+  updateBar();
+
+  removeBtn.addEventListener('click', async () => {
+    if (toRemove.size === 0) { toast('没有选中要删除的题目', 'error'); return; }
+    const ok = await confirmDialog(
+      `确认删除选中的 ${toRemove.size} 道重复题吗？每组保留的第一题不受影响，关联错题会一并移除，此操作不可撤销。`,
+      { title: '去重确认', okText: `删除 ${toRemove.size} 题`, danger: true }
+    );
+    if (!ok) return;
+    let removed = 0;
+    for (const id of toRemove) {
+      try { await db.questions.remove(id); removed++; } catch (_) {}
+    }
+    m.close();
+    emit('questions-changed');
+    toast(`已删除 ${removed} 道重复题`, 'success');
+    view.all = await db.questions.list();
+    await view.render();
+  });
+
+  const content = el('div', {}, [
+    el('div', { class: 'muted', style: 'line-height:1.7;margin-bottom:10px' },
+      '按「题干 + 选项」完全一致判定重复（忽略标点、空格、大小写）。每组默认保留第一题，可勾选要删除的重复项。'),
+    el('div', { style: 'max-height:55vh;overflow:auto' }, groupNodes),
+    el('div', { class: 'row', style: 'justify-content:space-between;align-items:center;margin-top:12px;gap:8px' }, [
+      summary,
+      el('div', { class: 'row', style: 'gap:8px' }, [
+        el('button', { class: 'btn', onClick: () => m.close() }, '关闭'),
+        removeBtn,
+      ]),
+    ]),
+  ]);
+  m = openModal(content, { title: '题库查重', width: 720 });
 };
 
 function truncate(s, n) { const t = String(s || ''); return t.length > n ? t.slice(0, n) + '…' : t; }

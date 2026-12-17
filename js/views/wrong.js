@@ -1,8 +1,8 @@
 // js/views/wrong.js —— 错题本
-import { el, toast, confirmDialog, QUESTION_TYPES, typeTag } from '../ui.js?v=15';
-import { db } from '../db.js?v=15';
-import { getSubjectCache, subjectName, emit } from '../store.js?v=15';
-import { gradeQuestion, formatAnswer } from '../grading.js?v=15';
+import { el, toast, confirmDialog, QUESTION_TYPES, typeTag } from '../ui.js?v=20';
+import { db } from '../db.js?v=20';
+import { getSubjectCache, subjectName, emit } from '../store.js?v=20';
+import { gradeQuestion, formatAnswer } from '../grading.js?v=20';
 
 const state = { expandedId: null, answers: {}, graded: {}, subjectId: '', type: '' };
 

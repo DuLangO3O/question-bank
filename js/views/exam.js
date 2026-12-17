@@ -1,8 +1,8 @@
 // js/views/exam.js —— 模拟考试
-import { el, toast, bindSpaceKey, confirmDialog, QUESTION_TYPES, TYPE_LABEL, typeTag, distributeQuotas, chapterMultiSelect } from '../ui.js?v=15';
-import { db } from '../db.js?v=15';
-import { getSubjectCache, getChapterCache, subjectName } from '../store.js?v=15';
-import { gradeQuestion, formatAnswer, summarizeGrades } from '../grading.js?v=15';
+import { el, toast, bindSpaceKey, confirmDialog, QUESTION_TYPES, TYPE_LABEL, typeTag, distributeQuotas, chapterMultiSelect } from '../ui.js?v=20';
+import { db } from '../db.js?v=20';
+import { getSubjectCache, getChapterCache, subjectName } from '../store.js?v=20';
+import { gradeQuestion, formatAnswer, summarizeGrades } from '../grading.js?v=20';
 
 const TYPE_ORDER = QUESTION_TYPES.map(t => t.value); // 固定题型顺序
 
